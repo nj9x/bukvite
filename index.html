@@ -65,7 +65,7 @@
 :root{color-scheme:light;--ink:#2b1b3d;--sun:#ffe08a;--red:#e8432e;--teal:#2f8f7a;--sky:#5fbdee;--ground:#1f7262;--paper:#f8eed8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 1.5 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");color:var(--ink);font:400 18px/1.4 Pangolin,Nunito,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.4 Pangolin,Nunito,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 svg text{font-weight:900}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
 button:focus-visible,[role=button]:focus-visible{outline:4px solid #fff;outline-offset:3px}
@@ -85,7 +85,6 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}
 .stage{flex:1;min-height:120px;position:relative;overflow:hidden;background:var(--sky);margin:10px 10px 0;border-radius:22px;box-shadow:0 0 0 4px #fff,0 5px 14px #0004}
 .night .stage{background:#1b1a4a}
 .scene{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:5/3;display:block;transform:translateZ(0)}
-.grain{pointer-events:none;opacity:.55}
 /* предметите добиваат една контура околу целиот облик (филтер #ol), без линии околу сенките; ликовите имаат линија на секој дел */
 .ill:not(.kid),.ol:not(:has(.lined)){filter:url(#ol)}
 .lined :is(path,ellipse,rect,circle):not([fill=none],[stroke],[opacity]){stroke:#3b2417;stroke-width:4.4;paint-order:stroke;stroke-linejoin:round}
@@ -330,7 +329,7 @@ main{padding-bottom:env(safe-area-inset-bottom,0px)}
 <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8e0"/><stop offset=".7" stop-color="#fdf0cf"/></linearGradient>
 <linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1a4a"/><stop offset=".8" stop-color="#5b4a9c"/></linearGradient>
 <filter id="wob" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16"/></filter>
-<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .22  0 0 0 0 .12  1.7 0 0 0 -.74"/></filter>
+
 <filter id="ol" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="d"/><feFlood flood-color="#3b2417"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
 <header>
@@ -12450,7 +12449,7 @@ const capTick = key => (k, t) => { if (k !== key) return; const n = TIMES[k].fil
 const V = {};
 let replay = () => {}, taps = () => {}, view = "home", arg;
 function go(v, a) { quiet(); tick = taps = () => {}; view = v; arg = a; document.body.dataset.v = v; V[v](a); app.scrollTop = 0 }
-const scene = inner => `<svg class="scene" data-world="${KIND || "day"}" viewBox="0 0 1000 600" aria-hidden="true">${backdrop(KIND)}</svg><svg class="scene" viewBox="0 0 1000 600">${inner}</svg><svg class="scene grain" viewBox="0 0 1000 600" aria-hidden="true"><rect width="1000" height="600" filter="url(#grain)"/></svg>`;
+const scene = inner => `<svg class="scene" data-world="${KIND || "day"}" viewBox="0 0 1000 600" aria-hidden="true">${backdrop(KIND)}</svg><svg class="scene" viewBox="0 0 1000 600">${inner}</svg>`;
 const who = id => id === "hel" ? say("i_hel") : id === "ogn" ? say("i_ogn") : id === "dog" ? (blip(520, .08), say("bark")) : 0;
 const letterIcon = (t, c) => `<rect x="24" y="24" width="152" height="152" rx="36" fill="${c}"/><rect x="40" y="36" width="120" height="18" rx="9" fill="#fff" opacity=".35"/><text x="100" y="142" text-anchor="middle" font-size="${t.length > 1 ? 78 : 112}" fill="#fff">${t}</text>`;
 const badge = (L, c) => `<rect x="112" y="112" width="84" height="84" rx="22" fill="${c}"/><text x="154" y="176" text-anchor="middle" font-size="${("" + L).length > 1 ? 46 : 64}" fill="#fff">${L}</text>`;
