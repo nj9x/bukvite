@@ -331,6 +331,10 @@ main{padding-bottom:env(safe-area-inset-bottom,0px)}
 @keyframes mote{0%{opacity:0;transform:translate(0,0)}15%{opacity:.85}60%{opacity:.6}100%{opacity:0;transform:translate(46px,-150px)}}
 @media(prefers-reduced-motion:reduce){.bgp,.mote{animation:none}}
 
+.rv.in{opacity:1!important;transform-origin:50% 100%;animation:hopin .95s cubic-bezier(.3,.9,.4,1) both}
+@keyframes hopin{0%{transform:translate(var(--dx),0) scale(.92,1.08);opacity:0}12%{opacity:1}45%{transform:translate(calc(var(--dx)*.3),-14%) scale(.95,1.06)}72%{transform:translate(0,0) scale(1.1,.88)}86%{transform:scale(.97,1.04)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.rv.in{animation:none}}
+
 </style>
 </head>
 <body data-v="home">
@@ -12437,7 +12441,7 @@ const save = () => { try { localStorage.setItem("bukvi", JSON.stringify(store)) 
 let ac;
 const blip = (f, d = .15, at = 0) => { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d) } catch (e) {} };
 const confetti = () => { const c = document.createElement("div"); c.className = "confetti"; c.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="--x:${rnd(260) - 130}px;--r:${rnd(720) - 360}deg;--d:${rnd(25) / 100}s;background:${["#e8432e", "#ffc933", "#2f8fb0", "#7b4fc9", "#3da566", "#e8437a"][i % 6]}"></i>`).join(""); document.body.append(c); setTimeout(() => c.remove(), 1900) };
-const star = () => { store.stars++; save(); confetti(); blip(660); blip(880, .15, .1); blip(1320, .3, .2); const b = $("#starbox"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop") };
+const star = () => { store.stars++; save(); confetti(); dispatchEvent(new Event("cheer")); blip(660); blip(880, .15, .1); blip(1320, .3, .2); const b = $("#starbox"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop") };
 
 // Говор: снимки една по друга; бројка значи пауза во милисекунди
 const au = new Audio();
@@ -12744,16 +12748,18 @@ window.WORLD_RIV = "UklWRQcG+rGrAcQB6gSQBfIE5wTGAagCigXsBOwBpQXpBJoEjwXxBOYEjAXu
     document.querySelectorAll('#app svg.scene [data-tap="ogn"],#app svg.scene [data-tap="hel"],#app svg.scene [data-tap="dog"]').forEach(g => {
       const [side, clip] = WHO[g.dataset.tap];
       const svg = g.ownerSVGElement, ill = g.querySelector(".ill"), cls = ill ? ill.className.baseVal : "";
-      const cv = document.createElement("canvas"); cv.className = "rv"; svg.after(cv);
+      const cv = document.createElement("canvas"); cv.className = "rv"; cv.style.opacity = 0; svg.after(cv);
       const o = { g, cv }; live.push(o); place(o);
       o.r = new lib.Rive({ buffer: buf.slice(0), canvas: cv, artboard: "Ognen", animations: ["Idle"], autoplay: true, layout: new lib.Layout({ fit: lib.Fit.FitHeight, alignment: lib.Alignment[side] }),
-        onLoad() { o.ok = true; o.r.resizeDrawingSurfaceToCanvas(); ill.style.opacity = 0; ill.style.animation = "none"; o.act = /hop/.test(cls) ? "Jump" : /wave/.test(cls) ? "Wave" : ""; if (o.act) setTimeout(() => o.ok && o.r.play(o.act), 500) },
+        onLoad() { o.ok = true; o.r.resizeDrawingSurfaceToCanvas(); ill.style.opacity = 0; ill.style.animation = "none"; const bx = cv.getBoundingClientRect(), st = cv.parentNode.getBoundingClientRect(); cv.style.setProperty("--dx", bx.left + bx.width / 2 < st.left + st.width / 2 ? "-70%" : "70%"); cv.style.animationDelay = (live.indexOf(o) % 4) * .16 + "s"; cv.classList.add("in"); o.act = /hop/.test(cls) ? "Jump" : /wave/.test(cls) ? "Wave" : ""; if (o.act) setTimeout(() => o.ok && o.r.play(o.act), 500) },
         onLoadError() { o.cv.remove() } });
       g.addEventListener("click", () => { if (!o.ok) return; o.r.play("Jump"); o.r.play("Talk"); setTimeout(() => o.ok && live.includes(o) && o.r.stop("Talk"), ((window.ENDS && ENDS[clip]) || 1.5) * 1000) });
     });
-    if (live.length) timer = setInterval(() => live.forEach(o => o.ok && o.act && o.r.play(o.act)), 3600);
+    // Секои неколку секунди некој од ликовите сам мавта или потскокнува, за сцената да е жива.
+    if (live.length) timer = setInterval(() => { live.forEach(o => o.ok && o.act && o.r.play(o.act)); const free = live.filter(o => o.ok && o.g && !o.act); if (free.length && Math.random() < .7) free[Math.floor(Math.random() * free.length)].r.play(Math.random() < .5 ? "Wave" : "Jump") }, 3600);
   };
   ready.then(() => {
+    addEventListener("cheer", () => live.forEach((o, i) => o.ok && o.g && setTimeout(() => o.ok && live.includes(o) && o.r.play("Jump"), i * 120)));
     new MutationObserver(mount).observe(document.getElementById("app"), { childList: true });
     addEventListener("resize", () => live.forEach(o => o.w ? o.ok && o.r.resizeDrawingSurfaceToCanvas() : place(o))); mount();
   }).catch(() => { });
