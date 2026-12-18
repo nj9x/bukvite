@@ -86,7 +86,9 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}
 .night .stage{background:#1b1a4a}
 .scene{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:5/3;display:block;transform:translateZ(0)}
 .grain{pointer-events:none;opacity:.55}
-.ill :is(path,ellipse,rect,circle):not([fill=none],[stroke],[opacity]),.pic :is(path,ellipse,rect,circle):not([fill=none],[stroke],[opacity]){stroke:#3b2417;stroke-width:4.4;paint-order:stroke;stroke-linejoin:round}
+/* предметите добиваат една контура околу целиот облик (филтер #ol), без линии околу сенките; ликовите имаат линија на секој дел */
+.ill:not(.kid),.ol:not(:has(.lined)){filter:url(#ol)}
+.lined :is(path,ellipse,rect,circle):not([fill=none],[stroke],[opacity]){stroke:#3b2417;stroke-width:4.4;paint-order:stroke;stroke-linejoin:round}
 .eye :not(.ew){stroke:none!important}
 :is(.ill,.pic) :is([fill="#e9b48e"],[fill="#d99443"],[fill="#1b2d5e"],[fill="#4f7fb4"],[fill="#1f3b80"],[fill="#94693a"],[fill="#6f4526"]){stroke:none!important}
 .grid button,.tiles button,.slots span,.syl,#rew,#stars,.btn#tCase{font-family:Nunito,"Segoe UI",Arial,sans-serif}
@@ -329,6 +331,7 @@ main{padding-bottom:env(safe-area-inset-bottom,0px)}
 <linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1a4a"/><stop offset=".8" stop-color="#5b4a9c"/></linearGradient>
 <filter id="wob" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16"/></filter>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .22  0 0 0 0 .12  1.7 0 0 0 -.74"/></filter>
+<filter id="ol" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="d"/><feFlood flood-color="#3b2417"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
 <header>
 <button id="bHome" class="rnd" aria-label="Почетна"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
@@ -12206,7 +12209,7 @@ const PIC = {
 џемпер: () => P("M62 34L24 70L14 150L42 156L54 98V176H146V98L158 156L186 150L176 70L138 34Q100 60 62 34Z", "#2f8f7a") + P("M138 34L176 70L186 150L158 156L146 98V176H118C130 130 128 80 120 43Z", "#1f6f60") + S("M66 38Q100 62 134 38", "#ffc933", 9) + S("M56 104L70 92L85 104L100 92L115 104L130 92L144 104", "#ffc933", 7) + S("M56 126H144", "#fff6df", 7) + R(54, 166, 92, 12, 4, "#ffc933") + P("M13 144L43 150L42 160L12 154ZM187 144L157 150L158 160L188 154Z", "#ffc933"),
 шапка: () => P("M34 132C30 70 60 36 100 36S170 70 166 132Z", "#2f8fb0") + P("M166 132C170 80 148 46 118 38C138 70 140 104 134 132Z", "#206f8c") + S("M44 106L62 88L81 106L100 88L119 106L138 88L156 106", "#fff6df", 9) + R(24, 126, 152, 34, 15, "#e8432e") + S("M46 134V152M68 134V152M90 134V152M112 134V152M134 134V152M156 134V152", "#b92c1d", 5) + C(100, 28, 20, "#fff6df") + P("M100 48C114 48 122 34 119 22C114 36 100 42 86 41C90 46 95 48 100 48Z", "#e3c796")
 };
-const pic = (w, cls = "") => `<svg class="pic ${cls}" viewBox="0 0 200 200" role="img" aria-label="${w}">${PIC[w]()}</svg>`;
+const pic = (w, cls = "") => `<svg class="pic ${cls}" viewBox="0 0 200 200" role="img" aria-label="${w}"><g class="ol">${PIC[w]()}</g></svg>`;
 
 // Сцени 1000 x 600
 const put = (w, x, y, s, a = "", cls = "") => `<g transform="translate(${x} ${y}) scale(${s})" ${a}><g class="ill ${cls}">${PIC[w] ? PIC[w]() : w}</g></g>`;
@@ -12262,25 +12265,25 @@ const eye2 = (x, y, iris) => `<g class="eye"><ellipse class="ew" cx="${x}" cy="$
 const ear2 = x => E(x, -50, 11, 12, SK3) + S(`M${x + (x < 0 ? 3 : -3)} -55C${x + (x < 0 ? -6 : 6)} -58 ${x + (x < 0 ? -6 : 6)} -44 ${x} -46`, "#d98a7a", 1.8);
 const face2 = iris => P("M0 -118C40 -118 64 -92 64 -62C64 -28 38 -6 0 -6C-38 -6 -64 -28 -64 -62C-64 -92 -40 -118 0 -118Z", SK3) + eye2(-24, -60, iris) + eye2(24, -60, iris);
 const feat2 = () => S("M-35 -86C-29 -92 -19 -92 -13 -88M13 -88C19 -92 29 -92 35 -86", INK3, 2.2) + S("M-1 -42C-7 -42 -7 -34 0 -34", "#d98a7a", 2) + mouth(0, -27, 7);
-PIC["Огнен"] = () => R(88, 160, 10, 26, 4, "#3d4257") + R(102, 160, 10, 26, 4, "#2c3042") + E(91, 190, 11, 6, "#2f8fb0") + E(109, 190, 11, 6, "#206f8c") +
+PIC["Огнен"] = () => '<g class="lined">' + R(88, 160, 10, 26, 4, "#3d4257") + R(102, 160, 10, 26, 4, "#2c3042") + E(91, 190, 11, 6, "#2f8fb0") + E(109, 190, 11, 6, "#206f8c") +
   '<g class="armL">' + S("M80 142Q70 150 71 160", "#27407f", 9) + C(71, 163, 5.5, SK3) + '</g><g class="armR">' + S("M120 142Q130 150 129 160", "#27407f", 9) + C(129, 163, 5.5, SK3) + "</g>" +
   P("M79 138Q100 130 121 138L124 168H76Z", "#27407f") + P("M92 135L100 143L108 135Z", "#fff") + R(93, 149, 14, 6, 3, "#e8432e") +
   '<g transform="translate(100 141) scale(.86)"><g class="head">' + ear2(-62) + ear2(62) + face2("#2f86d6") +
   P("M-63 -68C-67 -104 -38 -123 0 -123C38 -123 67 -104 63 -68C54 -84 42 -92 26 -95C29 -90 29 -85 27 -81C10 -93 -20 -97 -40 -91C-52 -87 -60 -78 -63 -68Z", "#b8894f") +
-  S("M-10 -121C-22 -132 -20 -142 -12 -146M-3 -122C-9 -138 -1 -148 9 -144M5 -122C7 -139 19 -143 25 -135", "#8a5a2e", 4) + feat2() + "</g></g>";
-PIC["Хелена"] = () => R(91, 166, 7, 22, 3, "#fff") + R(102, 166, 7, 22, 3, "#fff") + E(93, 190, 10, 5.5, "#e8437a") + E(107, 190, 10, 5.5, "#b92858") +
+  S("M-10 -121C-22 -132 -20 -142 -12 -146M-3 -122C-9 -138 -1 -148 9 -144M5 -122C7 -139 19 -143 25 -135", "#8a5a2e", 4) + feat2() + "</g></g></g>";
+PIC["Хелена"] = () => '<g class="lined">' + R(91, 166, 7, 22, 3, "#fff") + R(102, 166, 7, 22, 3, "#fff") + E(93, 190, 10, 5.5, "#e8437a") + E(107, 190, 10, 5.5, "#b92858") +
   '<g class="armL">' + S("M85 148Q76 155 77 164", "#fff", 7) + C(77, 166, 5, SK3) + '</g><g class="armR">' + S("M115 148Q124 155 123 164", "#fff", 7) + C(123, 166, 5, SK3) + "</g>" +
   P("M86 144Q100 138 114 144L128 172Q100 180 72 172Z", "#6f9fd0") + P("M90 142Q100 150 110 142L107 138H93Z", "#fff") + C(100, 156, 2.2, "#fff") + C(100, 164, 2.2, "#fff") +
   '<g transform="translate(100 147) scale(.78)"><g class="head" style="animation-delay:-2s">' + ear2(-62) + ear2(62) + C(-63, -36, 3.5, "#ffc933") + C(63, -36, 3.5, "#ffc933") +
   P("M-8 -116C-18 -150 2 -180 30 -176C52 -172 60 -152 54 -136C47 -152 34 -156 24 -150C12 -142 14 -128 12 -116Z", "#7a4a26") + S("M8 -150C10 -160 20 -166 30 -164", "#a8703c", 2.5) + face2("#8a5a2e") +
   P("M-63 -64C-69 -104 -38 -123 0 -123C38 -123 69 -104 63 -64C56 -86 36 -101 2 -105C-30 -101 -56 -86 -63 -64Z", "#7a4a26") +
   P("M2 -119L-16 -130V-108Z", "#e8437a") + P("M2 -119L20 -130V-108Z", "#e8437a") + C(2, -119, 4.5, "#ff8fb0") +
-  S("M-40 -70L-45 -74M-41 -64L-47 -66M40 -70L45 -74M41 -64L47 -66", INK3, 1.8) + feat2() + "</g></g>";
-PIC["куче"] = () => '<g transform="translate(30 57) scale(.7)"><g class="tail">' + S("M146 150C170 146 176 126 166 114", "#e8a557", 14) + "</g>" + E(100, 150, 48, 34, "#e8a557") + P("M56 138C70 118 130 118 144 138C150 160 136 176 100 178C64 176 50 160 56 138Z", "#2a4fa8") +
+  S("M-40 -70L-45 -74M-41 -64L-47 -66M40 -70L45 -74M41 -64L47 -66", INK3, 1.8) + feat2() + "</g></g></g>";
+PIC["куче"] = () => '<g class="lined">' + '<g transform="translate(30 57) scale(.7)"><g class="tail">' + S("M146 150C170 146 176 126 166 114", "#e8a557", 14) + "</g>" + E(100, 150, 48, 34, "#e8a557") + P("M56 138C70 118 130 118 144 138C150 160 136 176 100 178C64 176 50 160 56 138Z", "#2a4fa8") +
   E(74, 184, 16, 9, "#f6c98c") + E(126, 184, 16, 9, "#f6c98c") + "</g>" +
   '<g transform="translate(-24 -2) scale(1.24)"><g class="head" style="animation-delay:-3.4s">' + E(52, 88, 19, 34, "#b56a2a", 'transform="rotate(14 52 88)"') + E(148, 88, 19, 34, "#99541c", 'transform="rotate(-14 148 88)"') +
   E(100, 82, 48, 42, "#f0b060") + S("M84 44C90 34 96 32 100 40M100 40C104 32 110 34 116 44", "#f6c98c", 6) +
-  E(100, 100, 26, 19, "#5a3a26") + P("M92 108Q100 126 108 108Z", "#ff7a86", 'class="mouth"') + E(100, 93, 8, 5.5, INK) + '<g transform="translate(100 130) scale(.8)">' + eye2(-27, -62, "#7a4a22") + eye2(27, -62, "#7a4a22") + "</g></g></g>";
+  E(100, 100, 26, 19, "#5a3a26") + P("M92 108Q100 126 108 108Z", "#ff7a86", 'class="mouth"') + E(100, 93, 8, 5.5, INK) + '<g transform="translate(100 130) scale(.8)">' + eye2(-27, -62, "#7a4a22") + eye2(27, -62, "#7a4a22") + "</g></g></g></g>";
 
 const SCENES_OLD = 0;
 const stand = (w, x, feet, s, id, label, cls = "breathe") => E(x + 100 * s, feet + 2 * s, 64 * s, 11 * s, "#0d2b2a", 'opacity=".22"') + put(w, x, feet - 190 * s, s, id ? tap(id, label) : "", cls + " kid");
@@ -12458,7 +12461,7 @@ const MENU = [["books", "Приказни", `<g transform="translate(100 104) sc
   ["popn", "Балони со бројки", PIC["балон"]() + `<text x="100" y="${98}" text-anchor="middle" font-size="64" fill="#fff">7</text>`, "#e2d6fb"]];
 
 V.home = () => {
-  app.innerHTML = `<section><div class="stage">${scene(HOME())}<h1>Хелена, Огнен и буквите</h1></div><nav class="menu">${MENU.map(([v, t, i, c]) => `<button data-go="${v}" style="--c:${c}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true">${i}</svg><b>${t}</b></button>`).join("")}</nav></section>`;
+  app.innerHTML = `<section><div class="stage">${scene(HOME())}<h1>Хелена, Огнен и буквите</h1></div><nav class="menu">${MENU.map(([v, t, i, c]) => `<button data-go="${v}" style="--c:${c}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true"><g class="ol">${i}</g></svg><b>${t}</b></button>`).join("")}</nav></section>`;
   replay = () => say("hello"); taps = who;
 };
 
@@ -12476,7 +12479,7 @@ const BOOKS = [
     act: [["free"], ["count", 10], ["findnum", 10], ["tracenum", 1], ["findnum", 2], ["end"]] }
 ];
 V.books = () => {
-  app.innerHTML = `<section class="play"><p class="hint">${TXT.pickstory}</p><div class="books">${BOOKS.map((B, b) => `<button data-b="${b}" style="--c:${B.c}" class="${store.done["B" + b] ? "did" : ""}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true">${B.ic}</svg><b>${B.t}</b></button>`).join("")}</div></section>`;
+  app.innerHTML = `<section class="play"><p class="hint">${TXT.pickstory}</p><div class="books">${BOOKS.map((B, b) => `<button data-b="${b}" style="--c:${B.c}" class="${store.done["B" + b] ? "did" : ""}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true"><g class="ol">${B.ic}</g></svg><b>${B.t}</b></button>`).join("")}</div></section>`;
   replay = () => say("pickstory"); replay();
   app.querySelector(".books").onclick = e => { const b = e.target.closest("button"); if (b) go("story", { b: +b.dataset.b, p: 0 }) };
 };
