@@ -13127,6 +13127,6 @@ if (/[?&]style=flat/.test(location.search)) window.CHAR_PAINT = null;
 })();
 
 </script>
-<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+<script>if ("serviceWorker" in navigator) { const sw = navigator.serviceWorker; let had = !!sw.controller; sw.addEventListener("controllerchange", () => { if (had) location.reload(); had = true }); sw.register("sw.js", { updateViaCache: "none" }).then(r => { document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}) }) }).catch(() => {}) }</script>
 </body>
 </html>
