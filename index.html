@@ -368,6 +368,8 @@ main{padding-bottom:env(safe-area-inset-bottom,0px)}
 .p-win svg{width:150px;height:150px}.p-win .rnd svg{width:auto;height:auto}.p-win b{font-size:44px;letter-spacing:4px}.p-win p{display:flex;gap:22px;margin:4px 0 0}
 .lv button.lock{opacity:.5}
 @media(max-height:520px){.plat{margin:4px}.p-ctl button{width:66px;height:66px}#pR{left:calc(max(14px,env(safe-area-inset-left,0px)) + 78px)}.p-ctl svg{width:34px;height:34px}.p-word svg{width:32px;height:32px}.p-word i{width:30px;height:30px;font-size:19px}.p-win svg{width:90px;height:90px}.p-win b{font-size:30px}}
+.plat *{touch-action:none;-webkit-tap-highlight-color:transparent}
+@media(min-width:700px) and (min-height:600px){.p-ctl button{width:116px;height:116px;bottom:max(22px,env(safe-area-inset-bottom,0px))}#pL{left:max(22px,env(safe-area-inset-left,0px))}#pR{left:calc(max(22px,env(safe-area-inset-left,0px)) + 134px)}#pJ{width:136px;height:136px;right:max(22px,env(safe-area-inset-right,0px))}.p-ctl svg{width:58px;height:58px}}
 
 </style>
 </head>
@@ -12873,6 +12875,11 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
     const hold = (id, k) => { const b = app.querySelector(id), on = e => { e.preventDefault(); inp[k] = 1; b.classList.add("on"); try { b.setPointerCapture(e.pointerId) } catch (x) {} }, off = () => { inp[k] = 0; b.classList.remove("on") };
       b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("lostpointercapture", off); b.addEventListener("contextmenu", e => e.preventDefault()) };
     hold("#pL", "l"); hold("#pR", "r"); hold("#pJ", "j");
+    // Таблет: допир каде било на сликата е скок; страницата не се лизга и не се зголемува
+    const tapOn = e => { if (e.pointerType === "mouse" && e.button) return; e.preventDefault(); inp.j = 1 }, tapOff = () => { inp.j = 0 };
+    cv.addEventListener("pointerdown", tapOn); cv.addEventListener("pointerup", tapOff); cv.addEventListener("pointercancel", tapOff); cv.addEventListener("pointerleave", tapOff);
+    const still = e => e.preventDefault();
+    sec.addEventListener("touchmove", still, { passive: false }); sec.addEventListener("gesturestart", still); sec.addEventListener("dblclick", still); sec.addEventListener("contextmenu", still);
     const KEY = { ArrowLeft: "l", a: "l", A: "l", ArrowRight: "r", d: "r", D: "r", ArrowUp: "j", " ": "j", w: "j", W: "j" };
     const kd = e => { const k = KEY[e.key]; if (k && !e.target.closest?.("button")) { inp[k] = 1; e.preventDefault() } else if (k) inp[k] = 1 }, ku = e => { const k = KEY[e.key]; if (k) inp[k] = 0 };
     addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("resize", size);
