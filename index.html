@@ -13,9 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>Хелена, Огнен и буквите</title>
-<meta name="version" content="1.4">
-
-
+<meta name="version" content="1.5">
 <style>
 @font-face {
   font-family: 'Nunito';
@@ -370,6 +368,8 @@ main{padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(max-height:520px){.plat{margin:4px}.p-ctl button{width:66px;height:66px}#pR{left:calc(max(14px,env(safe-area-inset-left,0px)) + 78px)}.p-ctl svg{width:34px;height:34px}.p-word svg{width:32px;height:32px}.p-word i{width:30px;height:30px;font-size:19px}.p-win svg{width:90px;height:90px}.p-win b{font-size:30px}}
 .plat *{touch-action:none;-webkit-tap-highlight-color:transparent}
 @media(min-width:700px) and (min-height:600px){.p-ctl button{width:116px;height:116px;bottom:max(22px,env(safe-area-inset-bottom,0px))}#pL{left:max(22px,env(safe-area-inset-left,0px))}#pR{left:calc(max(22px,env(safe-area-inset-left,0px)) + 134px)}#pJ{width:136px;height:136px;right:max(22px,env(safe-area-inset-right,0px))}.p-ctl svg{width:58px;height:58px}}
+@media(max-width:520px){.p-hud{gap:5px}.p-word{gap:3px;padding:3px 6px 3px 3px}.p-word svg{width:30px;height:30px}.p-word i{width:27px;height:27px;font-size:17px;border-radius:8px}.p-lv{padding:5px 8px;font-size:15px}}
+@media(min-width:900px) and (min-height:600px){.books.lv{grid-template-columns:repeat(7,1fr)}}
 
 </style>
 </head>
@@ -12728,18 +12728,21 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
 (() => {
   const T = 48, ROWS = 12, VH = T * ROWS, HW = 13, PH = 70;
   const RUN = 250, JUMP = 770, GRAV = 1900;
-  const WORDS = ["еж", "уво", "лав", "нос", "воз", "коњ", "маче", "риба", "дрво", "топка"];
+  const WORDS = ["еж", "уво", "лав", "нос", "воз", "коњ", "маче", "риба", "дрво", "топка", "цвет", "слон", "куќа", "шапка", "зајак", "сонце", "чадор", "ракета", "жирафа", "авион"];
+  // Непријатели: еж оди, жаба скока, змија е брза, желката не се победува (од оклопот се отскокнува високо), гулабот лета горе-долу
+  const FOE = { hog: { w: "еж", h: 36, hw: 20 }, frog: { w: "жаба", h: 34, hw: 18 }, snake: { w: "змија", h: 28, hw: 22 }, turtle: { w: "желка", h: 34, hw: 22, hard: 1 }, bird: { w: "гулаб", h: 34, hw: 20 } };
+  const INTRO = { 3: "frog", 5: "snake", 7: "turtle", 9: "bird" };
   const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
-  // Ниво n (1–10): висини на земјата по колони (0 = вода), штици, ежови, ѕвезди и букви
+  // Ниво n (1–20): висини на земјата по колони (0 = вода), штици, ежови, ѕвезди и букви
   function make(n) {
-    const R = rng(n * 7919 + 13), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+    const R = rng(n * 7919 + 13), R2 = rng(n * 104729 + 7), m = n <= 10 ? n : 10 + (n - 10) * .4, ri = (a, b) => a + Math.floor(R() * (b - a + 1));
     const word = WORDS[n - 1], h = [], planks = [], foes = [], stars = [], busy = [];
     let g = 3; const flat = k => { for (let i = 0; i < k; i++) h.push(g) }, top = c => VH - h[c] * T;
     flat(9);
-    const target = 50 + n * 10, maxPit = n < 3 ? 1 : n < 8 ? 2 : 3; let last = "";
+    const target = 50 + m * 10, maxPit = n < 3 ? 1 : n < 8 ? 2 : 3; let last = "";
     while (h.length < target) {
-      const r = R(); let kind = r < .24 ? "step" : r < .24 + .12 + n * .018 ? "pit" : r < .62 + n * .012 ? "plank" : r < .62 + n * .04 ? "foe" : "stars";
+      const r = R(); let kind = r < .24 ? "step" : r < .24 + .12 + m * .018 ? "pit" : r < .62 + m * .012 ? "plank" : r < .62 + m * .04 ? "foe" : "stars";
       if (kind === last || (kind === "foe" && n < 2)) kind = "stars";
       last = kind; const c0 = h.length;
       if (kind === "step") { const d = (R() < .5 ? -1 : 1) * (n >= 4 && R() < .35 ? 2 : 1); g = Math.min(6, Math.max(2, g + d)); busy.push([c0 - 2, c0 + 1]); flat(ri(4, 6)) }
@@ -12748,7 +12751,8 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
         if (R() < .3 && g > 2) g--; flat(ri(5, 7)) }
       else if (kind === "plank") { const len = ri(7, 9); flat(len); const y = VH - g * T - T * 2.4; planks.push({ x0: (c0 + 2) * T, x1: (c0 + 5) * T, y });
         for (let i = 0; i < 3; i++) stars.push({ x: (c0 + 2.5 + i) * T, y: y - 34 }) }
-      else if (kind === "foe") { const len = ri(7, 9); flat(len); busy.push([c0 + 1, c0 + len - 2]); foes.push({ x: (c0 + 4) * T, x0: (c0 + 2.2) * T, x1: (c0 + len - 2.2) * T, y: VH - g * T, dir: -1, dead: 0, v: 46 + n * 4 }) }
+      else if (kind === "foe") { const len = ri(7, 9); flat(len); busy.push([c0 + 1, c0 + len - 2]); const pool = ["hog", "frog", "snake", "turtle", "bird"].slice(0, n < 3 ? 1 : n < 5 ? 2 : n < 7 ? 3 : n < 9 ? 4 : 5), type = !foes.length && INTRO[n] ? INTRO[n] : pool[Math.floor(R2() * pool.length)];
+        foes.push({ type, ...FOE[type], x: (c0 + 4) * T, x0: (c0 + 2.2) * T, x1: (c0 + len - 2.2) * T, y: VH - g * T, base: VH - g * T, dir: -1, dead: 0, t: R2() * 2, vy: 0, v: type === "snake" ? 92 + m * 4 : type === "turtle" ? 22 : type === "bird" ? 14 : 46 + m * 4 }) }
       else { const len = ri(5, 7); flat(len); for (let i = 0; i < 3; i++) stars.push({ x: (c0 + 1.5 + i) * T, y: VH - g * T - T * (1.7 + (i === 1 ? .5 : 0)) }) }
     }
     flat(11); const W = h.length, goal = (W - 4) * T;
@@ -12769,8 +12773,8 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
     const dir = p.stun ? 0 : (inp.r ? 1 : 0) - (inp.l ? 1 : 0), acc = (p.ground ? 2600 : 1700) * dt, want = dir * RUN;
     if (!p.stun) { p.vx += Math.max(-acc, Math.min(acc, want - p.vx)); if (dir) p.face = dir }
     if (inp.j && !p.jHeld) p.buf = .14; p.jHeld = !!inp.j; p.buf -= dt; p.coy = p.ground ? .1 : p.coy - dt;
-    if (p.buf > 0 && p.coy > 0 && !p.stun) { p.vy = -JUMP; p.ground = false; p.coy = 0; p.buf = 0; ev.push("jump") }
-    if (!inp.j && p.vy < -300) p.vy = -300;
+    if (p.buf > 0 && p.coy > 0 && !p.stun) { p.vy = -JUMP; p.free = false; p.ground = false; p.coy = 0; p.buf = 0; ev.push("jump") }
+    if (p.vy >= 0) p.free = false; if (!inp.j && !p.free && p.vy < -300) p.vy = -300;
     p.vy = Math.min(1100, p.vy + GRAV * dt);
     // хоризонтално: ѕид е колона чиј врв е над стапалата
     let nx = Math.max(HW, Math.min(L.W * T - HW, p.x + p.vx * dt));
@@ -12788,10 +12792,15 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
     if (p.y > VH + 40) { p.x = s.cp.x; p.y = s.cp.y; p.vx = p.vy = 0; p.ground = true; p.inv = 1.2; p.stun = .35; ev.push("fall") }
     for (const f of L.foes) {
       if (f.dead) { f.dead += dt; continue }
-      f.x += f.dir * f.v * dt; if (f.x < f.x0) { f.x = f.x0; f.dir = 1 } if (f.x > f.x1) { f.x = f.x1; f.dir = -1 }
-      if (Math.abs(f.x - p.x) < 20 + HW && p.y > f.y - 36 && p.y - PH < f.y) {
-        if (p.vy > 120 && y0 <= f.y - 18) { f.dead = .001; p.vy = -520; p.ground = false; ev.push("stomp") }
-        else if (!p.inv) { p.vx = (p.x < f.x ? -1 : 1) * 330; p.vy = -430; p.ground = false; p.inv = 1.3; p.stun = .4; ev.push("hit") }
+      f.t += dt;
+      if (f.type === "frog") { // седи, па скока
+        if (f.y < f.base || f.vy < 0) { f.vy += 1500 * dt; f.y += f.vy * dt; f.x += f.dir * 70 * dt; if (f.y >= f.base) { f.y = f.base; f.vy = 0; f.t = 0 } }
+        else if (f.t > 1.1) { f.vy = -560; f.y -= 1 }
+      } else { f.x += f.dir * f.v * dt; if (f.type === "bird") f.y = f.base - 30 - (1 - Math.cos(f.t * 2.4)) * 78 }
+      if (f.x < f.x0) { f.x = f.x0; f.dir = 1 } if (f.x > f.x1) { f.x = f.x1; f.dir = -1 }
+      if (Math.abs(f.x - p.x) < f.hw + HW && p.y > f.y - f.h && p.y - PH < f.y) {
+        if (p.vy > 120 && y0 <= f.y - f.h / 2) { p.ground = false; p.free = true; if (f.hard) { p.vy = -900; p.inv = Math.max(p.inv, .35); ev.push("boing") } else { f.dead = .001; p.vy = -520; ev.push("stomp") } }
+        else if (!p.inv) { p.vx = (p.x < f.x ? -1 : 1) * 330; p.vy = -430; p.free = true; p.ground = false; p.inv = 1.3; p.stun = .4; ev.push("hit") }
       }
     }
     const cy = p.y - PH / 2;
@@ -12803,6 +12812,7 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
 
   // ---------- Цртање ----------
   const OGN = [["ogn_legL", 89, 168, 31, 82, 50, 10], ["ogn_legR", 121, 168, 31, 82, 50, 10], ["ogn_body", 76, 124, 88, 86, 50, 90], ["ogn_armR", 71, 137, 22, 74, 55, 8], ["ogn_armL", 147, 137, 22, 74, 45, 8], ["ogn_head", 53.5, 2, 133, 136, 50, 92]];
+  const FLIP = { snake: 1, turtle: 1 }; // слики што гледаат надесно
   const COLS = ["#e8432e", "#2f8fb0", "#7b4fc9", "#3da566", "#e08a1e"];
   const imgs = {}; const img = src => { if (!src) return null; let i = imgs[src]; if (!i) { i = imgs[src] = new Image(); i.src = src } return i.complete && i.naturalWidth ? i : null };
   const picOf = w => typeof PIC !== "undefined" && PIC[w] ? PIC[w]() : "";
@@ -12847,9 +12857,10 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
     for (const st of L.stars) if (!st.got) { const y = st.y + Math.sin(t * 3 + st.x * .05) * 4; if (star) c.drawImage(star, st.x - 17, y - 17, 34, 34); else { c.fillStyle = "#ffc933"; c.beginPath(); c.arc(st.x, y, 11, 0, 7); c.fill() } }
     L.letters.forEach((l, i) => { if (l.got) return; const y = l.y + Math.sin(t * 2.6 + i) * 5; c.fillStyle = "rgba(40,20,10,.25)"; rr(c, l.x - 23, y - 19, 46, 46, 12); c.fill(); c.fillStyle = COLS[i % 5]; rr(c, l.x - 23, y - 24, 46, 46, 12); c.fill(); c.fillStyle = "rgba(255,255,255,.35)"; rr(c, l.x - 18, y - 20, 36, 7, 3.5); c.fill();
       c.fillStyle = "#fff"; c.font = "700 30px " + font; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(l.ch.toUpperCase(), l.x, y + 2) });
-    const hog = img(picSrc("еж"));
-    for (const f of L.foes) { if (f.dead > .5) continue; c.save(); c.translate(f.x, f.y + 3); if (f.dead) { c.globalAlpha = 1 - f.dead * 2; c.scale(1 + f.dead, 1 - f.dead * 1.6) } else c.rotate(Math.sin(t * 9) * .05); c.scale(-f.dir, 1);
-      if (hog) c.drawImage(hog, -30, -54, 60, 60); else { c.fillStyle = "#7a4a2a"; c.beginPath(); c.arc(0, -18, 20, Math.PI, 0); c.fill() } c.restore() }
+    for (const f of L.foes) { if (f.dead > .5) continue; const im = img(picSrc(f.w)), air = f.type === "frog" && f.y < f.base; c.save(); c.translate(f.x, f.y + 3);
+      if (f.dead) { c.globalAlpha = 1 - f.dead * 2; c.scale(1 + f.dead, 1 - f.dead * 1.6) } else if (f.type === "bird") c.rotate(Math.sin(f.t * 12) * .12); else if (f.type === "frog") c.scale(air ? .92 : 1 + Math.sin(f.t * 5) * .03, air ? 1.12 : 1 - Math.sin(f.t * 5) * .03); else c.rotate(Math.sin(t * 9) * (f.type === "turtle" ? .02 : .05));
+      c.scale((FLIP[f.type] ? 1 : -1) * f.dir, 1);
+      if (im) c.drawImage(im, -30, -54, 60, 60); else { c.fillStyle = "#7a4a2a"; c.beginPath(); c.arc(0, -18, 20, Math.PI, 0); c.fill() } c.restore() }
     const dog = img(picSrc("куче")), hop = s.won ? Math.abs(Math.sin(t * 7)) * 22 : Math.abs(Math.sin(t * 2.2)) * 4, gy = VH - L.h[col(L, L.goal)] * T;
     if (dog) c.drawImage(dog, L.goal + 14, gy - 92 - hop, 96, 96);
     drawOgn(c, s.p, t);
@@ -12860,14 +12871,14 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
   const LOCK = '<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>', UP = '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   function view(api, n) {
     const { app, say, star, store, save, go, blip, ARW, BCK } = api, pic = picOf;
-    const open = Math.max(1, Math.min(10, store.plat || 1));
-    if (!n || n < 1 || n > 10 || n > open) { // избор на ниво
+    const NL = WORDS.length, open = Math.max(1, Math.min(NL, store.plat || 1));
+    if (!n || n < 1 || n > NL || n > open) { // избор на ниво
       app.innerHTML = `<section class="play"><p class="hint">${TXT.plat || "Избери ниво!"}</p><div class="books lv">${WORDS.map((w, i) => `<button data-lv="${i + 1}" style="--c:${["#ffe3a8", "#cfeaf5", "#ffd9e6", "#d3f0dc", "#e2d6fb"][i % 5]}" class="${store.done["P" + (i + 1)] ? "did" : ""}${i + 1 > open ? " lock" : ""}" ${i + 1 > open ? "disabled" : ""} aria-label="Ниво ${i + 1}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(10 4) scale(.8)">${pic(w)}</g><rect x="112" y="112" width="84" height="84" rx="22" fill="${COLS[i % 5]}"/><text x="154" y="176" text-anchor="middle" font-size="${i > 8 ? 46 : 64}" fill="#fff">${i + 1}</text></svg><b>${i + 1 > open ? LOCK : "Ниво " + (i + 1)}</b></button>`).join("")}</div></section>`;
       api.setReplay(() => say("plat")); app.querySelector(".lv").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) go("plat", +b.dataset.lv) }; return }
     const L = make(n), s = newState(L), wi = WORD.indexOf(L.word);
-    app.innerHTML = `<section class="plat"><canvas id="pc"></canvas><div class="p-hud"><button class="rnd" id="pBack" aria-label="Сите нивоа">${BCK}</button><div class="p-word"><svg viewBox="0 0 200 200" aria-hidden="true">${pic(L.word)}</svg>${[...L.word].map((ch, i) => `<i style="--c:${COLS[i % 5]}">${ch.toUpperCase()}</i>`).join("")}</div><span class="p-lv">${n}/10</span></div>
+    app.innerHTML = `<section class="plat"><canvas id="pc"></canvas><div class="p-hud"><button class="rnd" id="pBack" aria-label="Сите нивоа">${BCK}</button><div class="p-word"><svg viewBox="0 0 200 200" aria-hidden="true">${pic(L.word)}</svg>${[...L.word].map((ch, i) => `<i style="--c:${COLS[i % 5]}">${ch.toUpperCase()}</i>`).join("")}</div><span class="p-lv">${n}/${NL}</span></div>
 <div class="p-ctl"><button id="pL" aria-label="Лево">${BCK}</button><button id="pR" aria-label="Десно">${ARW}</button><button id="pJ" aria-label="Скокни">${UP}</button></div>
-<div class="p-win" hidden><div><svg viewBox="0 0 200 200" aria-hidden="true">${pic(L.word)}</svg><b>${L.word.toUpperCase()}</b><p><button class="rnd" id="pList" aria-label="Сите нивоа">${BCK}</button><button class="rnd go pulse" id="pNext" aria-label="${n < 10 ? "Следно ниво" : "Сите нивоа"}">${ARW}</button></p></div></div></section>`;
+<div class="p-win" hidden><div><svg viewBox="0 0 200 200" aria-hidden="true">${pic(L.word)}</svg><b>${L.word.toUpperCase()}</b><p><button class="rnd" id="pList" aria-label="Сите нивоа">${BCK}</button><button class="rnd go pulse" id="pNext" aria-label="${n < NL ? "Следно ниво" : "Сите нивоа"}">${ARW}</button></p></div></div></section>`;
     const cv = app.querySelector("#pc"), c = cv.getContext("2d"), sec = app.querySelector(".plat"), slots = [...app.querySelectorAll(".p-word i")], font = getComputedStyle(document.body).fontFamily;
     const inp = { l: 0, r: 0, j: 0 }, bgSrc = window.BG_PAINT && (BG_PAINT[L.night ? "night" : "day"] || BG_PAINT.day);
     let vw = 800, vh = VH, sc = 1, cam = 0, camY = 0, lift = 0, lastT = 0, acc = 0;
@@ -12885,12 +12896,12 @@ if (/[?&]style=flat/.test(location.search)) window.BG_PAINT = {};
     addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("resize", size);
     const stop = () => { removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("resize", size) };
     app.querySelector("#pBack").onclick = app.querySelector("#pList").onclick = () => go("plat");
-    app.querySelector("#pNext").onclick = () => go("plat", n < 10 ? n + 1 : 0);
+    app.querySelector("#pNext").onclick = () => go("plat", n < NL ? n + 1 : 0);
     const on = e => {
-      if (e === "jump") blip(520, .09); else if (e === "star") blip(1180, .07); else if (e === "stomp") { blip(300, .1); blip(620, .12, .06) } else if (e === "hit") blip(170, .22); else if (e === "fall") { blip(260, .12); blip(180, .2, .1) }
+      if (e === "jump") blip(520, .09); else if (e === "star") blip(1180, .07); else if (e === "stomp") { blip(300, .1); blip(620, .12, .06) } else if (e === "boing") { blip(420, .08); blip(840, .16, .07) } else if (e === "hit") blip(170, .22); else if (e === "fall") { blip(260, .12); blip(180, .2, .1) }
       else if (e === "miss") say("plat_miss");
       else if (e[0] === "l" && e[1] === "e") { const i = +e.slice(7), li = LET.indexOf(L.letters[i].ch.toUpperCase()); slots[i].classList.add("on"); blip(880, .1); if (li >= 0) say("l" + li) }
-      else if (e === "win") { const first = !store.done["P" + n]; store.done["P" + n] = 1; store.plat = Math.max(open, Math.min(10, n + 1)); first ? star() : save(); setTimeout(() => { if (cv.isConnected) app.querySelector(".p-win").hidden = false }, 900); say(...(wi >= 0 ? ["w" + wi, 250] : []), "plat_win") }
+      else if (e === "win") { const first = !store.done["P" + n]; store.done["P" + n] = 1; store.plat = Math.max(open, Math.min(NL, n + 1)); first ? star() : save(); setTimeout(() => { if (cv.isConnected) app.querySelector(".p-win").hidden = false }, 900); say(...(wi >= 0 ? ["w" + wi, 250] : []), "plat_win") }
     };
     const frame = now => {
       if (!cv.isConnected) return stop();
@@ -12961,7 +12972,7 @@ const MENU = [["books", "Приказни", `<g transform="translate(100 104) sc
   ["plat", "Трчај, Огнен!", `<g transform="translate(14 6) scale(.86)">${PIC["Огнен"]()}</g><g transform="translate(118 8) scale(.38)">${PIC["ѕвезда"]()}</g>`, "#d3f0dc"]];
 
 V.home = () => {
-  app.innerHTML = `<section><div class="stage">${scene(HOME())}<h1>Хелена, Огнен и буквите</h1><small class="ver">1.4</small></div><nav class="menu">${MENU.map(([v, t, i, c]) => `<button data-go="${v}" style="--c:${c}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true"><g class="ol">${i}</g></svg><b>${t}</b></button>`).join("")}</nav></section>`;
+  app.innerHTML = `<section><div class="stage">${scene(HOME())}<h1>Хелена, Огнен и буквите</h1><small class="ver">1.5</small></div><nav class="menu">${MENU.map(([v, t, i, c]) => `<button data-go="${v}" style="--c:${c}"><svg class="pic" viewBox="0 0 200 200" aria-hidden="true"><g class="ol">${i}</g></svg><b>${t}</b></button>`).join("")}</nav></section>`;
   replay = () => say("hello"); taps = who;
 };
 
